@@ -1,0 +1,9 @@
+pub mod health;
+pub mod auth;
+pub mod employees;
+pub mod company;
+pub mod solar;
+pub mod catalog;
+pub mod operations;
+pub mod clients_projects;
+pub mod admin;

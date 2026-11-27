@@ -1,0 +1,16 @@
+[package]
+name = "reniu-authentication"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+reniu-core = { path = "../core" }
+anyhow = { workspace = true }
+sqlx = { workspace = true }
+argon2 = { workspace = true }
+rand = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }
+serde = { workspace = true }
+axum = { workspace = true }
+axum-extra = { workspace = true }

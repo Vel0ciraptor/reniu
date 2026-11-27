@@ -1,0 +1,61 @@
+version: '3.9'
+
+services:
+  # ─── PostgreSQL ────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: reniu_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reniu_platform
+      POSTGRES_USER: reniu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_production}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reniu -d reniu_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── API Backend (Axum) ────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: reniu_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://reniu:${POSTGRES_PASSWORD:-changeme_in_production}@postgres:5432/reniu_platform
+      BASE_URL: ${BASE_URL:-https://www.reniusrl.com}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-https://www.reniusrl.com}
+      PORT: 8080
+      STORAGE_PATH: /app/storage
+      RUST_LOG: reniu_api=info,tower_http=info
+    volumes:
+      - storage_data:/app/storage
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ─── Reverse proxy (Nginx/Caddy — optional for local dev) ─────────────────
+  # En producción usar Dokploy con Traefik o Caddy
+  # proxy:
+  #   image: caddy:alpine
+  #   ...
+
+volumes:
+  postgres_data:
+    driver: local
+  storage_data:
+    driver: local
+

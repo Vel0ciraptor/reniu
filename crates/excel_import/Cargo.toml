@@ -1,0 +1,16 @@
+[package]
+name = "reniu-excel-import"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+reniu-core = { path = "../core" }
+reniu-catalog = { path = "../catalog" }
+sqlx = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+rust_decimal = { workspace = true }
+calamine = { workspace = true }
+time = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }

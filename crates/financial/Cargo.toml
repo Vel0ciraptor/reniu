@@ -1,0 +1,8 @@
+[package]
+name = "reniu-financial"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+reniu-core = { path = "../core" }
+serde = { workspace = true }

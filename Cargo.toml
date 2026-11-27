@@ -1,0 +1,87 @@
+[workspace]
+members = [
+    "apps/api",
+    "apps/web",
+    "crates/core",
+    "crates/database",
+    "crates/authentication",
+    "crates/authorization",
+    "crates/employees",
+    "crates/public_profiles",
+    "crates/website",
+    "crates/catalog",
+    "crates/excel_import",
+    "crates/solar_engine",
+    "crates/engineering",
+    "crates/labor",
+    "crates/pricing",
+    "crates/discounts",
+    "crates/quotations",
+    "crates/financial",
+    "crates/documents",
+    "crates/audit",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# Web framework
+axum = { version = "0.7", features = ["multipart", "macros"] }
+tower-http = { version = "0.5", features = ["cors", "fs", "trace", "limit"] }
+axum-extra = { version = "0.9", features = ["cookie", "typed-header"] }
+
+# Frontend
+leptos = { version = "0.6", features = ["ssr"] }
+leptos_axum = "0.6"
+leptos_meta = "0.6"
+leptos_router = "0.6"
+
+# Database
+sqlx = { version = "0.8", features = [
+    "postgres",
+    "runtime-tokio-native-tls",
+    "uuid",
+    "time",
+    "rust_decimal",
+    "migrate",
+] }
+rust_decimal = { version = "1", features = ["serde-with-str"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Auth
+argon2 = "0.5"
+rand = "0.8"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Time
+time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
+
+# Tracing/Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Error handling
+thiserror = "1"
+anyhow = "1"
+
+# Excel
+calamine = "0.24"
+
+# QR codes
+qrcode = "0.14"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# PDF
+printpdf = "0.6"
+
+# Config
+dotenvy = "0.15"

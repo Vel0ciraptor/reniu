@@ -1,0 +1,12 @@
+[package]
+name = "reniu-audit"
+version.workspace = true
+edition.workspace = true
+[dependencies]
+reniu-core = { path = "../core" }
+sqlx = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }
+

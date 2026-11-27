@@ -1,0 +1,9 @@
+[package]
+name = "reniu-public-profiles"
+version.workspace = true
+edition.workspace = true
+[dependencies]
+reniu-core = { path = "../core" }
+reniu-employees = { path = "../employees" }
+serde = { workspace = true }
+

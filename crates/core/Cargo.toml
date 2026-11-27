@@ -1,0 +1,16 @@
+[package]
+name = "reniu-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }
+sqlx = { workspace = true }
+rust_decimal = { workspace = true }
+tracing = { workspace = true }
+

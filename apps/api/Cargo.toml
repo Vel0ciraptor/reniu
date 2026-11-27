@@ -1,0 +1,42 @@
+[package]
+name = "reniu-api"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "reniu-api"
+path = "src/main.rs"
+
+[dependencies]
+reniu-database = { path = "../../crates/database" }
+reniu-authentication = { path = "../../crates/authentication" }
+reniu-authorization = { path = "../../crates/authorization" }
+reniu-employees = { path = "../../crates/employees" }
+reniu-public-profiles = { path = "../../crates/public_profiles" }
+reniu-website = { path = "../../crates/website" }
+reniu-catalog = { path = "../../crates/catalog" }
+reniu-excel-import = { path = "../../crates/excel_import" }
+reniu-solar-engine = { path = "../../crates/solar_engine" }
+reniu-engineering = { path = "../../crates/engineering" }
+reniu-labor = { path = "../../crates/labor" }
+reniu-pricing = { path = "../../crates/pricing" }
+reniu-discounts = { path = "../../crates/discounts" }
+reniu-quotations = { path = "../../crates/quotations" }
+reniu-financial = { path = "../../crates/financial" }
+reniu-documents = { path = "../../crates/documents" }
+reniu-audit = { path = "../../crates/audit" }
+
+axum = { workspace = true }
+axum-extra = { workspace = true }
+tower-http = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+rust_decimal = { workspace = true }
+uuid = { workspace = true }
+time = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+dotenvy = { workspace = true }
+anyhow = { workspace = true }

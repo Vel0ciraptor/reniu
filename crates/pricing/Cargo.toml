@@ -1,0 +1,9 @@
+[package]
+name = "reniu-pricing"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+reniu-core = { path = "../core" }
+serde = { workspace = true }
+rust_decimal = { workspace = true }

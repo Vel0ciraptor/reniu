@@ -1,0 +1,10 @@
+[package]
+name = "reniu-solar-engine"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+approx = "0.5"
