@@ -2,7 +2,7 @@
 # Compilación multi-stage: build Rust + imagen mínima
 
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
-FROM rust:1.80-slim-bookworm AS builder
+FROM rust:1.100-slim-bookworm AS builder
 
 RUN apt-get update && apt-get install -y \
     pkg-config \
@@ -47,7 +47,7 @@ RUN cargo build --release --bin reniu-api 2>/dev/null; true
 
 # Copiar código real
 COPY . .
-RUN touch apps/api/src/main.rs && cargo build --release --bin reniu-api
+RUN touch apps/api/src/main.rs && cargo build --release --locked --bin reniu-api
 
 # ─── Stage 2: Runtime ─────────────────────────────────────────────────────────
 FROM debian:bookworm-slim AS runtime
@@ -55,6 +55,7 @@ FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y \
     ca-certificates \
     libssl3 \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -ms /bin/bash reniu

@@ -22,7 +22,9 @@ Workspace Rust modular de 20 paquetes (`apps/api`, `apps/web` + 18 `crates/`) co
 - [x] `crates/audit`: registro inmutable `audit_logs` y consulta paginada
 - [x] 6 archivos de migraciones SQLx en `migrations/`
 - [x] `apps/api`: servidor Axum con CORS, tracing, `/health`, rutas públicas y rutas protegidas
-- [ ] Pendiente: levantar PostgreSQL en entorno local/VPS y ejecutar migraciones + seed de usuario Admin
+- [ ] Pendiente: levantar PostgreSQL en entorno local/VPS y ejecutar migraciones
+- [x] Seed idempotente del Admin vía `ADMIN_EMAIL`/`ADMIN_PASSWORD` (`apps/api/src/bootstrap.rs`)
+- [x] Migración `0007`: permisos base por rol (Gerencia, Ingeniero, Vendedor)
 
 ### Fase 2 — Identidad institucional
 - [x] `crates/website`: gestión de `company_settings` y consulta de `contact_requests`

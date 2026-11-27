@@ -14,6 +14,7 @@ use tower_http::trace::TraceLayer;
 use tracing::info;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
+mod bootstrap;
 mod handlers;
 mod routes;
 mod state;
@@ -39,6 +40,9 @@ async fn main() -> anyhow::Result<()> {
 
     let pool = reniu_database::create_pool(&database_url).await?;
     reniu_database::run_migrations(&pool).await?;
+
+    // Crea el administrador inicial solo si ADMIN_EMAIL/ADMIN_PASSWORD están definidos.
+    bootstrap::seed_admin(&pool).await?;
 
     let state = AppState {
         db: pool,

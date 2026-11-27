@@ -9,11 +9,13 @@ services:
     environment:
       POSTGRES_DB: reniu_platform
       POSTGRES_USER: reniu
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_production}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+    # Puerto NO expuesto: la API lo alcanza por la red interna de Docker.
+    # Descomentar solo para desarrollo local con un cliente SQL:
+    # ports:
+    #   - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U reniu -d reniu_platform"]
       interval: 10s
@@ -31,12 +33,16 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://reniu:${POSTGRES_PASSWORD:-changeme_in_production}@postgres:5432/reniu_platform
+      DATABASE_URL: postgresql://reniu:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}@postgres:5432/reniu_platform
       BASE_URL: ${BASE_URL:-https://www.reniusrl.com}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-https://www.reniusrl.com}
       PORT: 8080
       STORAGE_PATH: /app/storage
       RUST_LOG: reniu_api=info,tower_http=info
+      # Bootstrap del administrador inicial (idempotente: no sobreescribe si ya existe)
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Administrador RENIU}
     volumes:
       - storage_data:/app/storage
     ports:

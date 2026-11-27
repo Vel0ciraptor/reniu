@@ -1,0 +1,21 @@
+# Artefactos de compilación (5+ GB)
+target/
+
+# Control de versiones y entorno
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Archivos subidos en runtime
+storage/
+
+# Documentación y pruebas que no afectan el build
+docs/
+tests/
+*.md
+
+# Logs y temporales
+*.log
+*.tmp
