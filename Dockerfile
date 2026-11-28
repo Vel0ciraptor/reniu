@@ -1,5 +1,5 @@
 # RENIU Solar Platform — Dockerfile
-# Compilación multi-stage: build Rust + imagen mínima
+# Un solo contenedor: web SSR + API embebido + formularios + login.
 
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
 FROM rust:1.100-slim-bookworm AS builder
@@ -34,7 +34,7 @@ COPY crates/financial/Cargo.toml crates/financial/
 COPY crates/documents/Cargo.toml crates/documents/
 COPY crates/audit/Cargo.toml crates/audit/
 
-# Crear archivos dummy para cachear dependencias
+# Crear archivos dummy para cachear dependencias de terceros
 RUN find . -name "Cargo.toml" -not -path "./Cargo.toml" | while read f; do \
     dir=$(dirname $f); \
     mkdir -p "$dir/src"; \
@@ -43,11 +43,13 @@ RUN find . -name "Cargo.toml" -not -path "./Cargo.toml" | while read f; do \
   mkdir -p apps/api/src && echo "fn main() {}" > apps/api/src/main.rs && \
   mkdir -p apps/web/src && echo "fn main() {}" > apps/web/src/main.rs
 
-RUN cargo build --release --bin reniu-api 2>/dev/null; true
+RUN cargo build --release --bin reniu-web 2>/dev/null; true
 
-# Copiar código real
+# Copiar código real. El `touch` fuerza a Cargo a recompilar los crates del
+# workspace y evita reutilizar los artefactos dummy del cache.
 COPY . .
-RUN touch apps/api/src/main.rs && cargo build --release --locked --bin reniu-api
+RUN find . -name "*.rs" -exec touch {} + && \
+    cargo build --release --locked --bin reniu-web
 
 # ─── Stage 2: Runtime ─────────────────────────────────────────────────────────
 FROM debian:bookworm-slim AS runtime
@@ -61,17 +63,18 @@ RUN apt-get update && apt-get install -y \
 RUN useradd -ms /bin/bash reniu
 
 WORKDIR /app
-COPY --from=builder /app/target/release/reniu-api .
-COPY --from=builder /app/migrations ./migrations
+COPY --from=builder /app/target/release/reniu-web .
 
 RUN mkdir -p /app/storage && chown -R reniu:reniu /app
 
 USER reniu
 
-EXPOSE 8080
+EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8080/health || exit 1
+ENV WEB_ADDR=0.0.0.0:3000
+ENV STORAGE_PATH=/app/storage
 
-CMD ["./reniu-api"]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD curl -f http://localhost:3000/health || exit 1
 
+CMD ["./reniu-web"]

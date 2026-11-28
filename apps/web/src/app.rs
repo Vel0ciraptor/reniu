@@ -318,7 +318,7 @@ fn ContactoPage() -> impl IntoView {
                 <p><strong>"Dirección: "</strong>"Calle Monseñor Salvatierra 135"</p>
                 <p><strong>"Web: "</strong>"https://www.reniusrl.com"</p>
             </div>
-            <form action="/api/public/contact" method="post" style="display: grid; gap: 1rem;">
+            <form action="/contacto" method="post" style="display: grid; gap: 1rem;">
                 <input type="text" name="full_name" placeholder="Nombre completo *" required style="padding: 0.75rem; border: 1px solid #E8EEF4; border-radius: 8px;"/>
                 <input type="tel" name="phone" placeholder="Teléfono *" required style="padding: 0.75rem; border: 1px solid #E8EEF4; border-radius: 8px;"/>
                 <input type="email" name="email" placeholder="Correo electrónico (opcional)" style="padding: 0.75rem; border: 1px solid #E8EEF4; border-radius: 8px;"/>
@@ -411,6 +411,11 @@ fn PrivateAppPage() -> impl IntoView {
         <div class="container" style="padding: 4rem 1.5rem;">
             <h1 style="color: #0B3C73; margin-bottom: 1rem;">"Área Privada RENIU"</h1>
             <p>"Acceso a proyectos, clientes, cotizador solar y aprobaciones según permisos."</p>
+            <p style="margin-top: 1.5rem;">
+                <a href="/app/logout" style="color: #20A564; font-weight: 600; text-decoration: none;">
+                    "Cerrar sesión"
+                </a>
+            </p>
         </div>
     }
 }
@@ -457,7 +462,7 @@ fn LoginPage() -> impl IntoView {
                     <span style="color: #0B3C73; font-weight: 800; font-size: 1.5rem;">"RENIU"</span>
                     <p style="color: #17324D; margin-top: 0.35rem;">"Acceso al sistema"</p>
                 </div>
-                <form action="/api/auth/login" method="post">
+                <form action="/app/login" method="post">
                     <div style="margin-bottom: 1rem;">
                         <label style="display: block; margin-bottom: 0.4rem;">"Correo electrónico"</label>
                         <input type="email" name="email" required placeholder="correo@reniusrl.com"

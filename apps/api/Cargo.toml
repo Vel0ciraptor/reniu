@@ -3,6 +3,10 @@ name = "reniu-api"
 version.workspace = true
 edition.workspace = true
 
+[lib]
+name = "reniu_api"
+path = "src/lib.rs"
+
 [[bin]]
 name = "reniu-api"
 path = "src/main.rs"
