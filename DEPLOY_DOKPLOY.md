@@ -77,8 +77,9 @@ El compose levanta `postgres` + `web`. No hay servicio `api` separado porque el 
 
 ## 6. Problemas comunes
 
+- **El build se queda en `cargo build --release --bin reniu-web` (#36)**: es normal. Ese paso compila ~427 dependencias de terceros y Docker no muestra progreso dentro de un `RUN` hasta que termina. En un VPS de 2 vCPU puede tardar 20-60 minutos. Verifica que siga vivo con `docker stats` o `top` (debe haber `rustc` al 100 %). Si el proceso desaparece, revisa `dmesg | grep -i oom` y baja `CARGO_BUILD_JOBS` a `1` con un build arg. También puedes añadir swap al servidor.
 - **`POSTGRES_PASSWORD is missing a value`**: configúrala en Dokploy. El compose tiene un valor por defecto solo para evitar que falle la interpolación, pero debes cambiarlo.
 - **La web muestra 404**: el dominio está apuntando al puerto equivocado. Debe ir a `web:3000`.
 - **Login no persiste**: `COOKIE_SECURE=true` sin HTTPS. Usa HTTPS o pon `false` para pruebas.
 - **No aparece el admin**: revisa que `ADMIN_EMAIL` y `ADMIN_PASSWORD` estén definidos y que las migraciones hayan corrido. Los logs muestran el resultado del seed.
-- **Error de compilación por memoria en el VPS**: reduce la concurrencia con `CARGO_BUILD_JOBS=1` o compila la imagen en GitHub Actions y despliega por imagen.
+- **Error de compilación por memoria en el VPS**: reduce la concurrencia con `CARGO_BUILD_JOBS=1` (build arg) o compila la imagen en GitHub Actions y despliega por imagen.

@@ -4,6 +4,15 @@
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
 FROM rust:1.100-slim-bookworm AS builder
 
+# Jobs de compilación. En VPS con poca RAM, 2 evita que rustc/linker sean
+# terminados por OOM. Se puede subir con:
+#   docker build --build-arg CARGO_BUILD_JOBS=4 ...
+ARG CARGO_BUILD_JOBS=2
+ENV CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS}
+ENV CARGO_TERM_COLOR=never
+ENV CARGO_NET_RETRY=10
+ENV CARGO_HTTP_TIMEOUT=120
+
 RUN apt-get update && apt-get install -y \
     pkg-config \
     libssl-dev \
@@ -43,7 +52,13 @@ RUN find . -name "Cargo.toml" -not -path "./Cargo.toml" | while read f; do \
   mkdir -p apps/api/src && echo "fn main() {}" > apps/api/src/main.rs && \
   mkdir -p apps/web/src && echo "fn main() {}" > apps/web/src/main.rs
 
-RUN cargo build --release --bin reniu-web 2>/dev/null; true
+# Precompila las dependencias de terceros (~427 crates) para cachear la capa.
+# Este es el paso más lento del primer build: 20-60 min según CPU/RAM.
+# Docker no muestra progreso dentro de un RUN hasta que termina, por eso
+# parece "congelado". No se silencia el error: si falla, queda en el log y el
+# build final reintenta lo que falte.
+RUN cargo build --release --locked --bin reniu-web \
+    || echo "AVISO: precompilación parcial; el build final reintentará lo que falte"
 
 # Copiar código real. El `touch` fuerza a Cargo a recompilar los crates del
 # workspace y evita reutilizar los artefactos dummy del cache.
