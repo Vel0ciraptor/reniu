@@ -75,6 +75,42 @@ El compose levanta `postgres` + `web`. No hay servicio `api` separado porque el 
 - `https://TU_DOMINIO/contacto` → enviar una solicitud de prueba.
 - Login con `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
+## 5.1 Puerto correcto: 3000, no 3021
+
+El puerto del dominio en Dokploy es el **puerto interno del contenedor**, no un
+puerto del host. El contenedor escucha en `3000` (`EXPOSE 3000` y
+`WEB_ADDR=0.0.0.0:3000`).
+
+- Que Dokploy use el puerto `3000` en el host para su propio panel **no genera
+  conflicto**: cada contenedor tiene su propia red. Traefik llega al contenedor
+  por la red interna de Docker, no por `localhost:3000` del host.
+- En **Domains**, configura el dominio con **Container Port = 3000** y HTTPS.
+- No publiques puertos al host (`3021:3000`) salvo que quieras probar sin
+  dominio. Publicar puertos no es necesario para que Traefik enrute.
+- Si de verdad necesitas otro puerto interno, cambia también la variable
+  `WEB_ADDR=0.0.0.0:3021` y usa `3021` como Container Port. De lo contrario,
+  Traefik apunta a un puerto donde nadie escucha y la respuesta falla.
+
+Diagnóstico rápido en el servidor:
+
+```bash
+# ¿El contenedor está arriba y en qué puerto?
+docker ps --format '{{.Names}}\t{{.Ports}}'
+
+# ¿La app responde dentro del contenedor?
+docker exec -it <nombre_contenedor> curl -i http://127.0.0.1:3000/health
+
+# ¿Traefik tiene el router del dominio?
+docker logs --tail 80 $(docker ps -qf name=traefik)
+```
+
+Si el `curl` interno devuelve `200`, la app está bien y el problema es solo el
+puerto/dominio en Dokploy. Un `404 page not found` de Traefik significa que
+ningún router coincide con ese dominio: revisa que el dominio esté guardado en
+la app correcta, que el DNS apunte al servidor y que el Container Port sea
+`3000`.
+
+
 ## 6. Problemas comunes
 
 - **El build se queda en `cargo build --release --bin reniu-web` (#36)**: es normal. Ese paso compila ~427 dependencias de terceros y Docker no muestra progreso dentro de un `RUN` hasta que termina. En un VPS de 2 vCPU puede tardar 20-60 minutos. Verifica que siga vivo con `docker stats` o `top` (debe haber `rustc` al 100 %). Si el proceso desaparece, revisa `dmesg | grep -i oom` y baja `CARGO_BUILD_JOBS` a `1` con un build arg. También puedes añadir swap al servidor.
