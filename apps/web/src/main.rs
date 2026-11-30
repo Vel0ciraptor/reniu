@@ -307,6 +307,31 @@ async fn main() {
                 )
             }),
         )
+        // Logo y JS del formulario de cotización, embebidos en el binario.
+        .route(
+            "/img/logo-reniu.png",
+            get(|| async {
+                (
+                    [
+                        (header::CONTENT_TYPE, "image/png"),
+                        (header::CACHE_CONTROL, "public, max-age=604800"),
+                    ],
+                    include_bytes!("../public/img/logo-reniu.png").as_slice(),
+                )
+            }),
+        )
+        .route(
+            "/js/home.js",
+            get(|| async {
+                (
+                    [
+                        (header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                        (header::CACHE_CONTROL, "public, max-age=3600"),
+                    ],
+                    include_str!("../public/js/home.js"),
+                )
+            }),
+        )
         .route("/app/login", post(auth::login_action))
         .route("/app/logout", get(auth::logout_action))
         .route("/contacto", post(auth::contact_action))

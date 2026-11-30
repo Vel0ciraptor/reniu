@@ -46,22 +46,19 @@ pub fn App() -> impl IntoView {
 #[component]
 fn Navbar() -> impl IntoView {
     view! {
-        <header class="navbar">
-            <div class="navbar-inner">
-                <a href="/" class="brand-logo">
-                    <span class="brand-dot"></span>
-                    <span>"RENIU"</span>
+        <header class="site-header">
+            <div class="nav-container">
+                <a href="/" class="logo-brand" aria-label="RENIU S.R.L. — Inicio">
+                    <img src="/img/logo-reniu.png" alt="RENIU S.R.L." class="logo-img"/>
                 </a>
                 <nav class="nav-links">
-                    <a href="/">"Inicio"</a>
-                    <a href="/nosotros">"Nosotros"</a>
-                    <a href="/servicios">"Servicios"</a>
-                    <a href="/soluciones-solares">"Soluciones"</a>
-                    <a href="/proyectos">"Proyectos"</a>
-                    <a href="/equipo">"Nuestro Equipo"</a>
-                    <a href="/contacto">"Contacto"</a>
-                    <a href="/#cotizador" class="btn-green">"Cotizar"</a>
-                    <a href="/app/login" style="font-size: 0.85rem; opacity: 0.75;">"Acceso"</a>
+                    <a href="/#servicios">"Servicios"</a>
+                    <a href="/#proyectos">"Proyectos"</a>
+                    <a href="/#marcas">"Marcas"</a>
+                    <a href="/cotizador">"Cotizador"</a>
+                    <a href="/equipo">"Equipo"</a>
+                    <a href="/#contacto" class="btn-nav">"Cotizar Proyecto"</a>
+                    <a href="/app/login" class="nav-access">"Acceso"</a>
                 </nav>
             </div>
         </header>
@@ -72,28 +69,14 @@ fn Navbar() -> impl IntoView {
 fn Footer() -> impl IntoView {
     view! {
         <footer class="footer">
-            <div class="footer-grid">
-                <div>
-                    <h3 style="margin-bottom: 0.75rem;">"RENIU"</h3>
-                    <p style="opacity: 0.85; font-size: 0.92rem;">
-                        "Ingeniería y soluciones energéticas mediante sistemas solares fotovoltaicos en Bolivia."
-                    </p>
-                </div>
-                <div>
-                    <h4 style="margin-bottom: 0.75rem;">"Navegación"</h4>
-                    <ul style="list-style: none; display: grid; gap: 0.35rem; font-size: 0.9rem; opacity: 0.9;">
-                        <li><a href="/nosotros">"Nosotros"</a></li>
-                        <li><a href="/servicios">"Servicios"</a></li>
-                        <li><a href="/soluciones-solares">"Soluciones solares"</a></li>
-                        <li><a href="/equipo">"Nuestro equipo"</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 style="margin-bottom: 0.75rem;">"Contacto"</h4>
-                    <p style="font-size: 0.9rem; opacity: 0.9;">"Teléfono: +591 76382164"</p>
-                    <p style="font-size: 0.9rem; opacity: 0.9;">"Correo: ozabala@reniusrl.com"</p>
-                    <p style="font-size: 0.9rem; opacity: 0.9;">"Dirección: Calle Monseñor Salvatierra 135"</p>
-                </div>
+            <div class="container">
+                <p>
+                    <strong>"RENIU S.R.L."</strong>
+                    " — Ingeniería en Automatización, Energía Solar y Bombeo Hidráulico."
+                </p>
+                <p style="font-size: 0.85rem; margin-top: 8px; opacity: 0.85;">
+                    "Calle Manuel Ignacio Salvatierra #135 | Cobertura a Nivel Nacional"
+                </p>
             </div>
         </footer>
     }
@@ -104,11 +87,11 @@ fn WhatsAppFloat() -> impl IntoView {
     view! {
         <a
             class="wa-float"
-            href="https://wa.me/59176382164?text=Hola%2C%20quisiera%20recibir%20informaci%C3%B3n%20sobre%20las%20soluciones%20solares%20de%20RENIU."
+            href="https://wa.me/59157519664?text=Hola%20Reniu%20S.R.L.,%20quisiera%20solicitar%20informaci%C3%B3n%20sobre%20sus%20servicios."
             target="_blank"
             rel="noopener noreferrer"
         >
-            "WhatsApp RENIU"
+            "WhatsApp Directo"
         </a>
     }
 }
@@ -118,14 +101,13 @@ fn WhatsAppFloat() -> impl IntoView {
 #[component]
 fn HomePage() -> impl IntoView {
     view! {
-        <div class="page-home">
+        <div class="home-v2">
             <HeroSection/>
-            <CotizadorSection/>
             <ServicesSection/>
-            <SolucionesSection/>
-            <ProyectosSection/>
-            <EquipoSection/>
+            <ProjectsSection/>
+            <BrandsSection/>
             <ContactSection/>
+            <script src="/js/home.js"></script>
         </div>
     }
 }
@@ -133,21 +115,57 @@ fn HomePage() -> impl IntoView {
 #[component]
 fn HeroSection() -> impl IntoView {
     view! {
-        <section style="background-color: #0B3C73; color: white; padding: 5rem 1.5rem; text-align: center;">
-            <div class="container">
-                <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem;">
-                    "Soluciones de Energía Solar Fotovoltaica"
-                </h1>
-                <p style="font-size: 1.15rem; margin-bottom: 2rem; opacity: 0.92; max-width: 720px; margin-left: auto; margin-right: auto;">
-                    "Ingeniería, dimensionamiento técnico e instalación de sistemas On-Grid, Híbridos y Off-Grid para hogares, comercios e industrias en Bolivia."
-                </p>
-                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-                    <a href="#cotizador" class="btn-green">"Cotizar ahora"</a>
-                    <a href="https://wa.me/59176382164?text=Hola%2C%20quisiera%20recibir%20informaci%C3%B3n%20sobre%20las%20soluciones%20solares%20de%20RENIU."
-                        target="_blank"
-                        style="background-color: #FFFFFF; color: #0B3C73; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600;">
-                        "Contactar por WhatsApp"
-                    </a>
+        <section class="hero">
+            <div class="hero-container">
+                <div>
+                    <span class="badge">"Cobertura a Nivel Nacional - Bolivia"</span>
+                    <h1>
+                        "Ingeniería en "
+                        <span>"Energía Solar"</span>
+                        ", Bombeo y Automatización"
+                    </h1>
+                    <p>
+                        "Desarrollamos proyectos llave en mano con cálculo de energía a medida, "
+                        "equipos certificados y soporte técnico especializado para media y alta potencia."
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="#contacto" class="btn-cta">"Solicitar Cálculo a Medida"</a>
+                        <a href="#proyectos" class="btn-ghost">"Ver Casos de Éxito"</a>
+                    </div>
+                </div>
+
+                <div class="hero-card">
+                    <h3>"¿Por qué elegir Reniu S.R.L.?"</h3>
+                    <ul class="hero-list">
+                        <li>
+                            <span class="check-mark">"✓"</span>
+                            <div>
+                                <strong>"Ingeniería a Medida: "</strong>
+                                "Dimensionamiento exacto de potencia y caudal según tu requerimiento real."
+                            </div>
+                        </li>
+                        <li>
+                            <span class="check-mark">"✓"</span>
+                            <div>
+                                <strong>"Media y Alta Potencia: "</strong>
+                                "Capacidad técnica para industrias, agroindustria y grandes infraestructuras."
+                            </div>
+                        </li>
+                        <li>
+                            <span class="check-mark">"✓"</span>
+                            <div>
+                                <strong>"Electromovilidad: "</strong>
+                                "Experiencia en electrolineras de carga de alta velocidad."
+                            </div>
+                        </li>
+                        <li>
+                            <span class="check-mark">"✓"</span>
+                            <div>
+                                <strong>"Respaldo Total: "</strong>
+                                "Equipamiento certificado y servicio técnico postventa garantizado."
+                            </div>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </section>
@@ -157,16 +175,72 @@ fn HeroSection() -> impl IntoView {
 #[component]
 fn ServicesSection() -> impl IntoView {
     view! {
-        <section style="padding: 4rem 1.5rem; background-color: #F4F6F8;">
+        <section id="servicios" class="services-bg">
             <div class="container">
-                <h2 style="text-align: center; color: #0B3C73; margin-bottom: 2rem;">"Nuestros Servicios"</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
-                    <ServiceCard title="Ingeniería fotovoltaica" desc="Diseño y dimensionamiento técnico respaldado por memoria de cálculo."/>
-                    <ServiceCard title="Sistemas On-Grid" desc="Conexión a la red eléctrica para optimizar el consumo diurno."/>
-                    <ServiceCard title="Sistemas Híbridos" desc="Energía solar con respaldo en baterías para cargas críticas."/>
-                    <ServiceCard title="Sistemas Off-Grid" desc="Autonomía energética completa para ubicaciones sin red."/>
-                    <ServiceCard title="Instalaciones comerciales" desc="Soluciones diseñadas para empresas y oficinas."/>
-                    <ServiceCard title="Instalaciones industriales" desc="Proyectos de mayor capacidad y análisis de demanda."/>
+                <div class="section-header">
+                    <h2>"Soluciones Integrales de Ingeniería"</h2>
+                    <p>
+                        "Combinamos eficiencia energética, control industrial y tecnología hidráulica "
+                        "para optimizar tus costos operativos."
+                    </p>
+                </div>
+
+                <div class="services-grid">
+                    <ServiceCard
+                        badge="ENERGÍA FOTOVOLTAICA"
+                        title="Paneles Solares y Electromovilidad"
+                        desc="Proyectos llave en mano diseñados para maximizar el ahorro energético y garantizar autonomía eléctrica."
+                        items=vec![
+                            "Sistemas Aislados (Off-Grid) con bancos de baterías",
+                            "Sistemas Conectados a Red (On-Grid)",
+                            "Sistemas Híbridos de respaldo continuo",
+                            "Infraestructura para Electrolineras de alta velocidad",
+                        ]
+                        audience="Sectores: Hogares, Agro, Comercios y Grandes Industrias"
+                    />
+                    <ServiceCard
+                        badge="SISTEMAS HIDRÁULICOS"
+                        title="Bombeo Solar y Convencional"
+                        desc="Sistemas hidráulicos de alto rendimiento para extracción, trasvase y presurización de agua en cualquier terreno."
+                        items=vec![
+                            "Bombas Sumergibles y para Pozos Profundos",
+                            "Bombas de Superficie y Centrífugas",
+                            "Sistemas de bombeo para Piscinas",
+                            "Alimentación 100% solar o híbrida",
+                        ]
+                        audience="Sectores: Agroindustria, Ganadería y Grandes Industrias"
+                    />
+                    <ServiceCard
+                        badge="CONTROL Y TELEMETRÍA"
+                        title="Automatización Industrial y Oficina"
+                        desc="Modernizamos líneas de producción, sistemas de riego y edificios mediante control inteligente y monitoreo remoto."
+                        items=vec![
+                            "Automatización de Procesos Industriales",
+                            "Diseño y armado de Tableros Eléctricos",
+                            "Sistemas de Riego Agrícola automatizado",
+                            "Telemetría, monitoreo remoto y Domótica",
+                        ]
+                        audience="Sectores: Plantas Industriales, Agro y Oficinas"
+                    />
+                </div>
+
+                <div class="extra-services">
+                    <div class="extra-item">
+                        <h4>"Mantenimiento y Reparación"</h4>
+                        <span>"Servicio preventivo y correctivo de equipos"</span>
+                    </div>
+                    <div class="extra-item">
+                        <h4>"Perforación de Pozos"</h4>
+                        <span>"Estudio y ejecución hidráulica completa"</span>
+                    </div>
+                    <div class="extra-item">
+                        <h4>"Asesoría Técnica"</h4>
+                        <span>"Auditoría y cálculo de media/alta potencia"</span>
+                    </div>
+                    <div class="extra-item">
+                        <h4>"Electromovilidad"</h4>
+                        <span>"Cargadores vehiculares de alta velocidad"</span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -174,56 +248,82 @@ fn ServicesSection() -> impl IntoView {
 }
 
 #[component]
-fn ServiceCard(title: &'static str, desc: &'static str) -> impl IntoView {
+fn ServiceCard(
+    badge: &'static str,
+    title: &'static str,
+    desc: &'static str,
+    items: Vec<&'static str>,
+    audience: &'static str,
+) -> impl IntoView {
     view! {
-        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid #E8EEF4;">
-            <div style="width: 44px; height: 44px; background-color: #20A564; border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem;">
-                {"☀"}
+        <div class="service-card">
+            <div>
+                <span class="service-badge">{badge}</span>
+                <h3>{title}</h3>
+                <p>{desc}</p>
+                <ul class="service-tags">
+                    {items
+                        .into_iter()
+                        .map(|item| view! { <li>{item}</li> })
+                        .collect_view()}
+                </ul>
             </div>
-            <h3 style="color: #0B3C73; margin-bottom: 0.5rem;">{title}</h3>
-            <p style="color: #17324D; opacity: 0.85; font-size: 0.95rem;">{desc}</p>
+            <div class="target-audience">{audience}</div>
         </div>
     }
 }
 
 #[component]
-fn SolucionesSection() -> impl IntoView {
+fn ProjectsSection() -> impl IntoView {
     view! {
-        <section style="padding: 4rem 1.5rem; background-color: white;">
-            <div class="container" style="text-align: center;">
-                <h2 style="color: #0B3C73; margin-bottom: 1rem;">"Soluciones Solares"</h2>
-                <p style="color: #17324D; margin-bottom: 1.5rem;">
-                    "Compare sistemas On-Grid, Híbridos y Off-Grid según su red eléctrica, presupuesto y necesidades de respaldo."
-                </p>
-                <a href="/soluciones-solares" style="color: #20A564; font-weight: 600; text-decoration: none;">
-                    "Explorar tecnologías →"
-                </a>
+        <section id="proyectos">
+            <div class="container">
+                <div class="section-header">
+                    <h2>"Proyectos y Experiencia Comprobada"</h2>
+                    <p>"Resultados reales ejecutados junto a empresas líderes del sector productivo y energético."</p>
+                </div>
+
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <div class="project-banner">"Automatización Industrial"</div>
+                        <div class="project-content">
+                            <h3>"Plantas de Alimento Balanceado (Ovoprot, Prosayal y otros)"</h3>
+                            <p>"Ingeniería, tableros de control y automatización integral de procesos industriales para optimización de dosificación y producción continua."</p>
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <div class="project-banner">"Electromovilidad"</div>
+                        <div class="project-content">
+                            <h3>"Primera Electrolinera de Santa Cruz (Electropoint)"</h3>
+                            <p>"Participación técnica colaborativa en la implementación de infraestructura de carga rápida para vehículos eléctricos en Santa Cruz."</p>
+                        </div>
+                    </div>
+                    <div class="project-card">
+                        <div class="project-banner">"Agro y Bombeo"</div>
+                        <div class="project-content">
+                            <h3>"Cabañas El Shofar"</h3>
+                            <p>"Automatización completa del corral principal e implementación de sistemas de bombeo de agua para riego y alimentación ganadera."</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     }
 }
 
 #[component]
-fn ProyectosSection() -> impl IntoView {
+fn BrandsSection() -> impl IntoView {
     view! {
-        <section style="padding: 4rem 1.5rem; background-color: #F4F6F8;">
-            <div class="container" style="text-align: center;">
-                <h2 style="color: #0B3C73; margin-bottom: 1rem;">"Proyectos Destacados"</h2>
-                <p style="color: #17324D; margin-bottom: 1.25rem;">"Galería administrable de instalaciones reales ejecutadas por RENIU."</p>
-                <a href="/proyectos" style="color: #20A564; font-weight: 600; text-decoration: none;">"Ver proyectos →"</a>
-            </div>
-        </section>
-    }
-}
-
-#[component]
-fn EquipoSection() -> impl IntoView {
-    view! {
-        <section style="padding: 4rem 1.5rem; background-color: white;">
-            <div class="container" style="text-align: center;">
-                <h2 style="color: #0B3C73; margin-bottom: 1rem;">"Nuestro Equipo"</h2>
-                <p style="color: #17324D; margin-bottom: 1.25rem;">"Conozca a nuestros ingenieros y asesores con tarjetas de contacto digitales."</p>
-                <a href="/equipo" style="color: #20A564; font-weight: 600; text-decoration: none;">"Ver directorio del equipo →"</a>
+        <section id="marcas" class="brands-section">
+            <div class="container">
+                <p>"Trabajamos exclusivamente con marcas líderes certificadas"</p>
+                <div class="brands-grid">
+                    <div class="brand-pill">"GRUNDFOS"</div>
+                    <div class="brand-pill">"LORENTZ"</div>
+                    <div class="brand-pill">"SCHNEIDER ELECTRIC"</div>
+                    <div class="brand-pill">"SIEMENS"</div>
+                    <div class="brand-pill">"HUAWEI"</div>
+                </div>
             </div>
         </section>
     }
@@ -232,10 +332,75 @@ fn EquipoSection() -> impl IntoView {
 #[component]
 fn ContactSection() -> impl IntoView {
     view! {
-        <section style="padding: 4rem 1.5rem; background-color: #0B3C73; color: white; text-align: center;">
-            <h2 style="margin-bottom: 1rem;">"¿Necesita asesoramiento técnico?"</h2>
-            <p style="opacity: 0.9; margin-bottom: 2rem;">"Teléfono: +591 76382164 | ozabala@reniusrl.com"</p>
-            <a href="/contacto" class="btn-green">"Ir al formulario de contacto"</a>
+        <section id="contacto">
+            <div class="container">
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <h3>"Hablemos de tu próximo proyecto"</h3>
+                        <p>
+                            "Nuestro equipo de ingeniería evalúa tu requerimiento y te entrega una "
+                            "propuesta técnica dimensionada a tu medida en cualquier punto de Bolivia."
+                        </p>
+
+                        <div class="info-item">
+                            <h4>"WhatsApp Empresarial"</h4>
+                            <p>"+591 57519664"</p>
+                        </div>
+                        <div class="info-item">
+                            <h4>"Correo Electrónico"</h4>
+                            <p>"atención@reniusrl.com"</p>
+                        </div>
+                        <div class="info-item">
+                            <h4>"Oficina Central"</h4>
+                            <p>
+                                "Calle Manuel Ignacio Salvatierra #135, Santa Cruz, Bolivia"
+                                <br/>
+                                <small>"Atención y ejecución de proyectos a nivel nacional"</small>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="contact-form">
+                        <h3>"Solicitar Cotización Rápida"</h3>
+                        <form id="whatsappForm">
+                            <div class="form-group">
+                                <label for="nombre">"Nombre o Empresa *"</label>
+                                <input type="text" id="nombre" required placeholder="Ej. Agropecuaria del Norte"/>
+                            </div>
+                            <div class="form-group">
+                                <label for="sector">"Sector *"</label>
+                                <select id="sector" required>
+                                    <option value="Industria">"Industria / Fábrica"</option>
+                                    <option value="Agro / Ganadería">"Agro / Ganadería"</option>
+                                    <option value="Comercio / Oficina">"Comercio / Oficina"</option>
+                                    <option value="Hogar / Residencial">"Hogar / Residencial"</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="servicio">"Solución requerida *"</label>
+                                <select id="servicio" required>
+                                    <option value="Paneles Solares">"Paneles Solares (On-Grid / Off-Grid / Híbrido)"</option>
+                                    <option value="Bombas de Agua Solares">"Bombas de Agua Solares"</option>
+                                    <option value="Bombas de Agua Convencionales">"Bombas de Agua Convencionales"</option>
+                                    <option value="Automatización Industrial / Tableros">"Automatización Industrial / Tableros Eléctricos"</option>
+                                    <option value="Riego Automatizado / Telemetría">"Riego Automatizado / Telemetría"</option>
+                                    <option value="Electrolinera / Media-Alta Potencia">"Electrolinera / Media y Alta Potencia"</option>
+                                    <option value="Perforación de Pozo / Mantenimiento">"Perforación de Pozo / Mantenimiento"</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ciudad">"Ciudad / Departamento *"</label>
+                                <input type="text" id="ciudad" required placeholder="Ej. Santa Cruz, Cochabamba, Beni..."/>
+                            </div>
+                            <div class="form-group">
+                                <label for="detalle">"Detalles técnicos (opcional)"</label>
+                                <textarea id="detalle" rows="3" placeholder="Ej. Necesito bombear agua de un pozo de 80m o cotizar sistema solar de 50kW..."></textarea>
+                            </div>
+                            <button type="submit" class="btn-submit">"Enviar Consulta por WhatsApp"</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </section>
     }
 }
@@ -313,9 +478,9 @@ fn ContactoPage() -> impl IntoView {
         <div class="container" style="padding: 4rem 1.5rem; max-width: 640px;">
             <h1 style="color: #0B3C73; margin-bottom: 1.5rem;">"Contacto Institucional"</h1>
             <div style="margin-bottom: 2rem; padding: 1.5rem; background: #F4F6F8; border-radius: 12px; border: 1px solid #E8EEF4;">
-                <p><strong>"Teléfono: "</strong>"+591 76382164"</p>
-                <p><strong>"Correo: "</strong>"ozabala@reniusrl.com"</p>
-                <p><strong>"Dirección: "</strong>"Calle Monseñor Salvatierra 135"</p>
+                <p><strong>"WhatsApp: "</strong>"+591 57519664"</p>
+                <p><strong>"Correo: "</strong>"atención@reniusrl.com"</p>
+                <p><strong>"Dirección: "</strong>"Calle Manuel Ignacio Salvatierra #135, Santa Cruz"</p>
                 <p><strong>"Web: "</strong>"https://www.reniusrl.com"</p>
             </div>
             <form action="/contacto" method="post" style="display: grid; gap: 1rem;">
