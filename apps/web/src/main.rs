@@ -332,6 +332,18 @@ async fn main() {
                 )
             }),
         )
+        .route(
+            "/js/cotizador.js",
+            get(|| async {
+                (
+                    [
+                        (header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                        (header::CACHE_CONTROL, "public, max-age=3600"),
+                    ],
+                    include_str!("../public/js/cotizador.js"),
+                )
+            }),
+        )
         .route("/app/login", post(auth::login_action))
         .route("/app/logout", get(auth::logout_action))
         .route("/contacto", post(auth::contact_action))
