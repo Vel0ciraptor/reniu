@@ -16,6 +16,7 @@ axum = { workspace = true }
 axum-extra = { workspace = true }
 tokio = { workspace = true }
 serde = { workspace = true }
+serde_json = { workspace = true }
 time = { workspace = true }
 sqlx = { workspace = true }
 tracing = { workspace = true }
@@ -24,7 +25,9 @@ dotenvy = { workspace = true }
 reniu-api = { path = "../api" }
 reniu-database = { path = "../../crates/database" }
 reniu-authentication = { path = "../../crates/authentication" }
+reniu-employees = { path = "../../crates/employees" }
 reniu-solar-engine = { path = "../../crates/solar_engine" }
+reqwest = { workspace = true }
 
 [features]
 default = ["ssr"]

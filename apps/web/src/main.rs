@@ -224,6 +224,9 @@ mod auth {
 }
 
 #[cfg(feature = "ssr")]
+mod team_cards;
+
+#[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
     use axum::{
@@ -243,6 +246,10 @@ async fn main() {
                 .unwrap_or_else(|_| "reniu_web=info,reniu_api=info,tower_http=info".into()),
         )
         .init();
+
+    // Cotización oficial del dólar (BCB). Se consulta al arrancar y se
+    // refresca en segundo plano; si falla, el cotizador usa el último valor.
+    reniu_web::exchange_rate::init().await;
 
     // Pool opcional: el sitio público funciona sin base de datos; el login y
     // las rutas /api quedan deshabilitados si no hay conexión.
@@ -347,6 +354,10 @@ async fn main() {
         .route("/app/login", post(auth::login_action))
         .route("/app/logout", get(auth::logout_action))
         .route("/contacto", post(auth::contact_action))
+        // Tarjetas digitales del equipo (destino de las etiquetas NFC).
+        .route("/personal", get(team_cards::index))
+        .route("/personal/:name", get(team_cards::card_page))
+        .route("/personal/:name/contact.vcf", get(team_cards::card_vcf))
         .leptos_routes(&leptos_options, routes, App)
         .with_state(leptos_options)
         .layer(Extension(pool));

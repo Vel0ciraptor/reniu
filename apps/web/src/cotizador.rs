@@ -13,7 +13,6 @@ const PANEL_WP: f64 = 550.0;
 const BATTERY_KWH: f64 = 5.12;
 const BATTERY_DOD_PCT: f64 = 80.0;
 const BATTERY_EFF_PCT: f64 = 95.0;
-const USD_BOB: f64 = 6.96;
 /// Tarifa residencial referencial en Bolivia (Bs/kWh).
 const TARIFA_BS_KWH_DEFAULT: f64 = 0.75;
 /// El promedio se calcula con 12 meses como mínimo y hasta 13 para mayor precisión.
@@ -23,6 +22,28 @@ const DIESEL_USD_KWH: f64 = 0.30;
 const CO2_TON_PER_KWH: f64 = 0.0004;
 /// En sistemas híbridos se respalda este porcentaje del consumo diario.
 const CRITICAL_LOAD_SHARE: f64 = 0.6;
+
+/// Bolivianos por dólar según la cotización oficial vigente del BCB.
+#[cfg(feature = "ssr")]
+fn usd_bob() -> f64 {
+    crate::exchange_rate::usd_bob()
+}
+
+#[cfg(not(feature = "ssr"))]
+fn usd_bob() -> f64 {
+    6.96
+}
+
+/// Texto con la fuente y la fecha de la cotización.
+#[cfg(feature = "ssr")]
+fn fx_note() -> String {
+    crate::exchange_rate::note()
+}
+
+#[cfg(not(feature = "ssr"))]
+fn fx_note() -> String {
+    "tipo de cambio referencial: 6,96 Bs/USD".to_string()
+}
 
 pub const DEPARTAMENTOS: [&str; 9] = [
     "Santa Cruz",
@@ -321,7 +342,7 @@ impl QuickInput {
 
     /// Tarifa efectiva en USD/kWh.
     pub fn tariff_usd_kwh(&self) -> f64 {
-        self.tarifa_bs_kwh / USD_BOB
+        self.tarifa_bs_kwh / usd_bob()
     }
 
     fn month_value(&self, index: usize) -> String {
@@ -1413,7 +1434,7 @@ fn QuoteResult(quote: QuickQuote) -> impl IntoView {
                 <p class="quote-detail quote-small">
                     {format!(
                         "Tarifa referencial aplicada: {} Bs/kWh. Puedes ajustarla en el formulario si tu factura usa otra tarifa.",
-                        fmt2(tariff_usd_kwh * USD_BOB)
+                        fmt2(tariff_usd_kwh * usd_bob())
                     )}
                 </p>
                 <p class="quote-detail">
@@ -1446,8 +1467,10 @@ fn QuoteResult(quote: QuickQuote) -> impl IntoView {
                 </div>
 
                 <p class="quote-detail quote-small">
-                    "Inversión referencial en USD (tipo de cambio referencial 6,96 Bs/USD). "
-                    "No incluye adecuaciones especiales, trámites ni obra civil."
+                    {format!(
+                        "Inversión referencial en USD ({}). No incluye adecuaciones especiales, trámites ni obra civil.",
+                        fx_note()
+                    )}
                 </p>
             </div>
         </div>

@@ -3,6 +3,9 @@
 pub mod app;
 pub mod cotizador;
 
+#[cfg(feature = "ssr")]
+pub mod exchange_rate;
+
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub fn hydrate() {
