@@ -18,6 +18,7 @@ use std::time::Duration;
 use anyhow::Context;
 use lettre::message::{Mailbox, MultiPart};
 use lettre::transport::smtp::authentication::{Credentials, Mechanism};
+use lettre::transport::smtp::extension::ClientId;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 use tracing::info;
 
@@ -96,6 +97,7 @@ fn build_transport(config: &SmtpConfig) -> anyhow::Result<AsyncSmtpTransport<Tok
             config.username.clone(),
             config.password.clone(),
         ))
+        .hello_name(ClientId::Domain(config.host.clone()))
         .authentication(vec![Mechanism::Plain, Mechanism::Login])
         .timeout(Some(Duration::from_secs(20)))
         .build())
