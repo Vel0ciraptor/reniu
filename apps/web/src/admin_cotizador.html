@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotizador Técnico-Comercial e Inventario | RENIU</title>
+<link rel="stylesheet" href="/pkg/reniu.css">
+<style>
+  body { background: #F4F6F8; color: #17324D; }
+  .ac-shell { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  .ac-topbar {
+    background: #053373; color: #fff; padding: 1rem 1.25rem;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  .ac-topbar a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem; opacity: 0.9; }
+  .ac-topbar a:hover { opacity: 1; text-decoration: underline; }
+  .ac-nav { display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: center; }
+  .ac-fx-bar {
+    background: #FFFFFF; border: 1px solid #E8EEF4; border-radius: 12px;
+    padding: 0.9rem 1.2rem; margin-bottom: 1.25rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+    box-shadow: 0 4px 14px rgba(5,51,115,0.05);
+  }
+  .ac-tabs { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .ac-tab {
+    background: #FFFFFF; border: 1px solid #CBD5E1; color: #053373;
+    padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 700; cursor: pointer;
+  }
+  .ac-tab.is-active { background: #053373; color: #FFFFFF; border-color: #053373; }
+  .ac-panel { display: none; }
+  .ac-panel.is-active { display: block; }
+  .ac-card {
+    background: #FFFFFF; border: 1px solid #E8EEF4; border-radius: 14px;
+    padding: 1.35rem; margin-bottom: 1.25rem;
+    box-shadow: 0 6px 20px rgba(5,51,115,0.05);
+  }
+  .ac-card h2 { color: #053373; font-size: 1.18rem; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem; }
+  .ac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; }
+  .ac-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+  .ac-field { display: flex; flex-direction: column; gap: 0.3rem; }
+  .ac-field label { font-size: 0.8rem; font-weight: 600; color: #17324D; }
+  .ac-field input, .ac-field select, .ac-field textarea {
+    padding: 0.55rem 0.7rem; border: 1px solid #CBD5E1; border-radius: 8px;
+    font-size: 0.9rem; font-family: inherit; background: #fff; color: #17324D;
+  }
+  .ac-months { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+  .ac-table-wrap { overflow-x: auto; }
+  .ac-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  .ac-table th {
+    background: #EEF3F9; color: #053373; text-align: left; padding: 0.6rem 0.75rem;
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .ac-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #E8EEF4; vertical-align: middle; }
+  .ac-btn-sm {
+    padding: 0.45rem 0.85rem; border-radius: 6px; border: 1px solid #CBD5E1;
+    background: #fff; color: #053373; font-weight: 600; cursor: pointer; font-size: 0.82rem;
+  }
+  .ac-btn-sm.danger { color: #B91C1C; border-color: #FCA5A5; }
+  .ac-btn-sm.green { background: #139A5B; color: #fff; border-color: #139A5B; }
+  .ac-btn-sm.blue { background: #053373; color: #fff; border-color: #053373; }
+  .ac-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .ac-badge.ok { background: #DCFCE7; color: #166534; }
+  .ac-badge.warn { background: #FEF3C7; color: #92400E; }
+  .ac-badge.err { background: #FEE2E2; color: #991B1B; }
+  .ac-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem; }
+  .ac-kpi { background: #FFFFFF; border: 1px solid #E8EEF4; border-left: 4px solid #139A5B; border-radius: 10px; padding: 0.9rem 1rem; }
+  .ac-kpi strong { display: block; font-size: 1.3rem; color: #053373; }
+  .ac-kpi span { font-size: 0.78rem; color: #64748B; }
+  .ac-chart-box { background: #FFFFFF; border: 1px solid #E8EEF4; border-radius: 12px; padding: 1rem; }
+  .ac-chart-box h3 { color: #053373; font-size: 0.98rem; margin-bottom: 0.65rem; }
+  .ac-slot { border: 1px solid #CBD5E1; border-radius: 12px; padding: 1rem; background: #F8FAFC; }
+  .ac-slot h3 { color: #053373; font-size: 1rem; margin-bottom: 0.75rem; }
+  .hide-in-client { }
+  body.mode-client .hide-in-client { display: none !important; }
+  body.mode-client .only-roadmap { display: none !important; }
+  body.mode-roadmap .only-client { display: none !important; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff; }
+    .ac-shell { padding: 0; max-width: 100%; }
+    .ac-card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="mode-roadmap">
+<header class="ac-topbar no-print">
+  <div style="display:flex;align-items:center;gap:0.85rem;">
+    <a href="/" style="font-size:1.25rem;font-weight:800;letter-spacing:0.04em;">RENIU</a>
+    <span style="opacity:0.6;">|</span>
+    <span style="font-size:0.9rem;font-weight:600;">Cotizador Técnico-Comercial e Inventario</span>
+  </div>
+  <nav class="ac-nav">
+    <span id="userBadge" style="background:rgba(255,255,255,0.16);padding:0.25rem 0.65rem;border-radius:999px;font-size:0.8rem;font-weight:700;">{{USER_LABEL}}</span>
+    <a href="/">Inicio</a>
+    <a href="/equipo">Equipo</a>
+    <a href="/cotizador">Cotizador Público</a>
+    <a href="/admin" id="navAdminLink">Admin</a>
+    <a href="/app/logout">Salir</a>
+  </nav>
+</header>
+
+<main class="ac-shell">
+  <!-- Tipo de cambio fluctuante BCB -->
+  <section class="ac-fx-bar">
+    <div>
+      <strong style="color:#053373;">Tipo de cambio del dólar (BCB Bolivia):</strong>
+      <span id="fxNoteText" style="margin-left:0.4rem;">{{BCB_NOTE}}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;" class="no-print">
+      <label style="font-size:0.82rem;font-weight:600;">
+        TCO aplicado (Bs/USD):
+        <input id="fxCustomInput" type="number" step="0.01" min="1" max="50" value="{{BCB_RATE}}"
+               style="width:88px;padding:0.35rem 0.5rem;border:1px solid #CBD5E1;border-radius:6px;margin-left:0.25rem;">
+      </label>
+      <button type="button" id="btnRefreshBcb" class="ac-btn-sm green">Actualizar desde BCB</button>
+    </div>
+  </section>
+
+  <!-- Navegación interna -->
+  <div class="ac-tabs no-print">
+    <button type="button" class="ac-tab is-active" data-tab="panel-cotizador">1. Cotizador y Comparativa</button>
+    <button type="button" class="ac-tab" id="tabInventario" data-tab="panel-inventario">2. Inventario y Marcas (Costo / Final)</button>
+    <button type="button" class="ac-tab" id="tabCre" data-tab="panel-cre">3. Tarifas Red CRE (Santa Cruz)</button>
+    <button type="button" class="ac-tab" id="tabHistorial" data-tab="panel-historial">4. Historial de Cotizaciones</button>
+  </div>
+
+  <!-- ═══ PANEL 1: COTIZADOR TÉCNICO-COMERCIAL ═══ -->
+  <section id="panel-cotizador" class="ac-panel is-active">
+    <div class="ac-card no-print">
+      <h2>1. Ubicación Exacta de Instalación y Superficie</h2>
+      <div class="ac-grid">
+        <div class="ac-field">
+          <label for="cClient">Cliente / Empresa</label>
+          <input id="cClient" type="text" placeholder="Ej. Industria Cruceña S.R.L.">
+        </div>
+        <div class="ac-field">
+          <label for="cProject">Nombre del Proyecto</label>
+          <input id="cProject" type="text" placeholder="Ej. Planta Solar Techo Nave 1">
+        </div>
+        <div class="ac-field">
+          <label for="cDept">Departamento</label>
+          <select id="cDept">
+            <option value="Santa Cruz" selected>Santa Cruz</option>
+            <option value="La Paz">La Paz</option>
+            <option value="Cochabamba">Cochabamba</option>
+            <option value="Oruro">Oruro</option>
+            <option value="Potosí">Potosí</option>
+            <option value="Chuquisaca">Chuquisaca</option>
+            <option value="Tarija">Tarija</option>
+            <option value="Beni">Beni</option>
+            <option value="Pando">Pando</option>
+          </select>
+        </div>
+        <div class="ac-field">
+          <label for="cMuni">Municipio / Zona</label>
+          <input id="cMuni" type="text" list="muniList" value="Santa Cruz de la Sierra" placeholder="Municipio">
+          <datalist id="muniList">
+            <option value="Santa Cruz de la Sierra">
+            <option value="Warnes">
+            <option value="Montero">
+            <option value="Cotoca">
+            <option value="La Guardia">
+            <option value="Porongo">
+            <option value="El Torno">
+            <option value="Camiri">
+            <option value="San Ignacio de Velasco">
+            <option value="Samaipata">
+          </datalist>
+        </div>
+        <div class="ac-field">
+          <label for="cAddress">Dirección exacta</label>
+          <input id="cAddress" type="text" placeholder="Av. / Calle / Barrio / UV / Mz">
+        </div>
+        <div class="ac-field">
+          <label for="cLat">Latitud GPS</label>
+          <input id="cLat" type="number" step="0.000001" value="-17.783327">
+        </div>
+        <div class="ac-field">
+          <label for="cLng">Longitud GPS</label>
+          <input id="cLng" type="number" step="0.000001" value="-63.182140">
+        </div>
+        <div class="ac-field" style="justify-content:flex-end;">
+          <button type="button" id="btnGeo" class="ac-btn-sm">Capturar GPS actual</button>
+        </div>
+        <div class="ac-field">
+          <label for="cProperty">Tipo de inmueble</label>
+          <select id="cProperty">
+            <option value="Residencial">Residencial</option>
+            <option value="Comercial">Comercial</option>
+            <option value="Industrial">Industrial</option>
+            <option value="Agropecuario">Agropecuario</option>
+          </select>
+        </div>
+        <div class="ac-field">
+          <label for="cRoof">Superficie / Techo</label>
+          <select id="cRoof">
+            <option value="Calamina">Calamina</option>
+            <option value="Cubierta metálica">Cubierta metálica</option>
+            <option value="Losa de hormigón">Losa de hormigón</option>
+            <option value="Teja">Teja</option>
+            <option value="Estructura elevada">Estructura elevada</option>
+            <option value="Piso o terreno">Piso o terreno</option>
+            <option value="Marquesina">Marquesina</option>
+          </select>
+        </div>
+        <div class="ac-field">
+          <label for="cTilt">Inclinación (°)</label>
+          <input id="cTilt" type="number" step="1" min="0" max="60" value="15">
+        </div>
+        <div class="ac-field">
+          <label for="cAzimuth">Orientación / Azimut (°)</label>
+          <input id="cAzimuth" type="number" step="1" min="0" max="360" value="0">
+        </div>
+        <div class="ac-field">
+          <label for="cAvailArea">Superficie disponible (m²)</label>
+          <input id="cAvailArea" type="number" step="0.5" min="0" value="120">
+        </div>
+        <div class="ac-field">
+          <label for="cSpacing">Factor montaje / pasillos</label>
+          <input id="cSpacing" type="number" step="0.01" min="1" max="2" value="1.18">
+        </div>
+      </div>
+    </div>
+
+    <div class="ac-card no-print">
+      <h2>2. Facturas Mensuales, Red CRE y Magnitud de Recolección Diaria</h2>
+      <div class="ac-grid">
+        <div class="ac-field">
+          <label for="cSysType">Tecnología</label>
+          <select id="cSysType">
+            <option value="on_grid">On-Grid (Conectado a CRE)</option>
+            <option value="hybrid">Híbrido (Red CRE + Baterías)</option>
+            <option value="off_grid">Off-Grid (Aislado)</option>
+          </select>
+        </div>
+        <div class="ac-field">
+          <label for="cCreSelect">Perfil tarifario CRE</label>
+          <select id="cCreSelect"></select>
+        </div>
+        <div class="ac-field">
+          <label for="cUnit">Unidad ingresada en facturas</label>
+          <select id="cUnit">
+            <option value="kwh">kWh / mes (lectura medidor CRE)</option>
+            <option value="bs">Monto facturado CRE (Bs / mes)</option>
+          </select>
+        </div>
+        <div class="ac-field">
+          <label for="cDemand">Demanda máxima (kW, si aplica)</label>
+          <input id="cDemand" type="number" step="0.5" min="0" value="0">
+        </div>
+        <div class="ac-field">
+          <label for="cCoverage">Cobertura objetivo (%)</label>
+          <input id="cCoverage" type="number" step="5" min="30" max="150" value="100">
+        </div>
+        <div class="ac-field">
+          <label for="cPr">Performance Ratio (PR)</label>
+          <input id="cPr" type="number" step="0.01" min="0.60" max="0.92" value="0.80">
+        </div>
+        <div class="ac-field">
+          <label for="cAutonomy">Autonomía (horas, Híbrido/Off-Grid)</label>
+          <input id="cAutonomy" type="number" step="4" min="4" max="96" value="24">
+        </div>
+      </div>
+
+      <div style="margin-top:0.85rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <span style="font-size:0.84rem;font-weight:600;color:#053373;">Consumos mensuales de facturas (12 o 13 meses):</span>
+        <button type="button" id="btnFillSampleBills" class="ac-btn-sm">Rellenar 12 meses ejemplo (500 kWh)</button>
+      </div>
+      <div id="billsGrid" class="ac-months"></div>
+    </div>
+
+    <div class="ac-card no-print">
+      <h2>3. Selección de Marcas desde Inventario (Comparativa mínimo 2 marcas)</h2>
+      <p style="font-size:0.85rem;color:#475569;margin-bottom:0.85rem;">
+        Escoge marcas cargadas en el Inventario (pestaña 2) para comparar simultáneamente dimensiones (m²), rendimiento, precio de producto, costo final, ahorro CRE y ROI.
+      </p>
+      <div id="inventoryEmptyHint" class="ac-badge warn" style="display:none;margin-bottom:0.85rem;">
+        Tu inventario aún no tiene paneles o inversores cargados. Ve a la pestaña "2. Inventario y Marcas" para registrar tus equipos reales.
+      </div>
+      <div class="ac-grid-2">
+        <div class="ac-slot" data-slot="0">
+          <h3>Opción A (Marca 1)</h3>
+          <div class="ac-grid">
+            <div class="ac-field"><label>Etiqueta</label><input class="slot-label" type="text" value="Opción A"></div>
+            <div class="ac-field"><label>Panel Solar (Marca/Modelo)</label><select class="slot-panel"></select></div>
+            <div class="ac-field"><label>Inversor (Marca/Modelo)</label><select class="slot-inverter"></select></div>
+            <div class="ac-field"><label>Batería (si Híbrido/Off-Grid)</label><select class="slot-battery"></select></div>
+            <div class="ac-field"><label>Mano de obra + Estructura (USD)</label><input class="slot-labor" type="number" step="10" min="0" value="450"></div>
+            <div class="ac-field"><label>Protecciones / Cableado BOS (USD)</label><input class="slot-bos" type="number" step="10" min="0" value="250"></div>
+            <div class="ac-field"><label>Forzar N° paneles (opcional)</label><input class="slot-override" type="number" min="0" placeholder="Auto"></div>
+          </div>
+        </div>
+        <div class="ac-slot" data-slot="1">
+          <h3>Opción B (Marca 2)</h3>
+          <div class="ac-grid">
+            <div class="ac-field"><label>Etiqueta</label><input class="slot-label" type="text" value="Opción B"></div>
+            <div class="ac-field"><label>Panel Solar (Marca/Modelo)</label><select class="slot-panel"></select></div>
+            <div class="ac-field"><label>Inversor (Marca/Modelo)</label><select class="slot-inverter"></select></div>
+            <div class="ac-field"><label>Batería (si Híbrido/Off-Grid)</label><select class="slot-battery"></select></div>
+            <div class="ac-field"><label>Mano de obra + Estructura (USD)</label><input class="slot-labor" type="number" step="10" min="0" value="450"></div>
+            <div class="ac-field"><label>Protecciones / Cableado BOS (USD)</label><input class="slot-bos" type="number" step="10" min="0" value="250"></div>
+            <div class="ac-field"><label>Forzar N° paneles (opcional)</label><input class="slot-override" type="number" min="0" placeholder="Auto"></div>
+          </div>
+        </div>
+        <div class="ac-slot" data-slot="2">
+          <h3>Opción C (Marca 3 — Opcional)</h3>
+          <div class="ac-grid">
+            <div class="ac-field"><label>Habilitar 3ra marca</label>
+              <select class="slot-enabled"><option value="no" selected>No</option><option value="yes">Sí, comparar 3 marcas</option></select>
+            </div>
+            <div class="ac-field"><label>Etiqueta</label><input class="slot-label" type="text" value="Opción C"></div>
+            <div class="ac-field"><label>Panel Solar</label><select class="slot-panel"></select></div>
+            <div class="ac-field"><label>Inversor</label><select class="slot-inverter"></select></div>
+            <div class="ac-field"><label>Batería</label><select class="slot-battery"></select></div>
+            <div class="ac-field"><label>Mano de obra + Estructura (USD)</label><input class="slot-labor" type="number" step="10" min="0" value="450"></div>
+            <div class="ac-field"><label>Protecciones / BOS (USD)</label><input class="slot-bos" type="number" step="10" min="0" value="250"></div>
+            <div class="ac-field"><label>Forzar N° paneles (opcional)</label><input class="slot-override" type="number" min="0" placeholder="Auto"></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:1.15rem;display:flex;gap:0.85rem;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="btnRunAdminQuote" class="btn-green">Calcular Comparativa y Hoja de Ruta</button>
+        <span id="quoteErrorMsg" style="color:#B91C1C;font-weight:600;font-size:0.88rem;"></span>
+      </div>
+    </div>
+
+    <!-- Resultados: Presentación Cliente / Hoja de Ruta Técnica -->
+    <div id="adminQuoteOutput" style="display:none;">
+      <div class="ac-card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <strong style="color:#053373;">Modo de visualización:</strong>
+          <button type="button" id="btnModeClient" class="ac-btn-sm" style="margin-left:0.5rem;">Presentación Cliente (oculta costos internos)</button>
+          <button type="button" id="btnModeRoadmap" class="ac-btn-sm blue" style="margin-left:0.35rem;">Hoja de Ruta Técnica + Costos</button>
+        </div>
+        <button type="button" id="btnPrintQuote" class="ac-btn-sm green">Imprimir / Guardar PDF</button>
+      </div>
+
+      <div id="quoteSummaryKpis" class="ac-kpi-row"></div>
+
+      <div class="ac-card">
+        <h2>Comparativa de Marcas (Misma Recolección Diaria)</h2>
+        <div id="comparisonTableWrap" class="ac-table-wrap"></div>
+      </div>
+
+      <div class="ac-grid-2" style="margin-bottom:1.25rem;">
+        <div class="ac-chart-box">
+          <h3>Gráfica 1: Consumo Facturas vs Recolección Mensual (kWh)</h3>
+          <div id="chartProduction"></div>
+        </div>
+        <div class="ac-chart-box">
+          <h3>Gráfica 2: Cascada de Eficiencia del Sistema (%)</h3>
+          <div id="chartEfficiency"></div>
+        </div>
+      </div>
+
+      <div class="ac-chart-box" style="margin-bottom:1.25rem;">
+        <h3>Gráfica 3: Retorno de Inversión (ROI) — Flujo de Caja Acumulado a 25 Años (USD)</h3>
+        <div id="chartRoi"></div>
+      </div>
+
+      <div id="roadmapSection" class="ac-card only-roadmap">
+        <h2>Hoja de Ruta Técnica para Ingeniería e Instalación</h2>
+        <div id="roadmapContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PANEL 2: INVENTARIO Y MARCAS ═══ -->
+  <section id="panel-inventario" class="ac-panel">
+    <div class="ac-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+        <h2 style="margin:0;">Agregar / Editar Producto en Inventario</h2>
+        <button type="button" id="btnLoadDemoInventory" class="ac-btn-sm">Cargar 2 marcas de demostración (referenciales editables)</button>
+      </div>
+      <form id="invForm" class="ac-grid">
+        <input type="hidden" id="invId">
+        <div class="ac-field">
+          <label for="invCat">Categoría</label>
+          <select id="invCat">
+            <option value="panel">Panel Solar</option>
+            <option value="inverter">Inversor</option>
+            <option value="battery">Batería</option>
+            <option value="mppt">Controlador MPPT</option>
+            <option value="structure">Estructura / BOS</option>
+          </select>
+        </div>
+        <div class="ac-field"><label for="invBrand">Marca *</label><input id="invBrand" type="text" required placeholder="Ej. Longi, Jinko, Huawei, Growatt"></div>
+        <div class="ac-field"><label for="invModel">Modelo *</label><input id="invModel" type="text" required placeholder="Ej. Hi-MO 6 580W"></div>
+        <div class="ac-field"><label for="invSku">SKU / Código</label><input id="invSku" type="text" placeholder="SKU-001"></div>
+        <div class="ac-field">
+          <label for="invCurrency">Moneda de ingreso</label>
+          <select id="invCurrency"><option value="USD">USD ($)</option><option value="BOB">Bolivianos (Bs)</option></select>
+        </div>
+        <div class="ac-field"><label for="invProductPrice">Precio del producto (costo adquisición) *</label><input id="invProductPrice" type="number" step="0.01" min="0" required value="0"></div>
+        <div class="ac-field"><label for="invFinalCost">Costo final al cliente (precio venta) *</label><input id="invFinalCost" type="number" step="0.01" min="0" required value="0"></div>
+
+        <!-- Panel specs -->
+        <div class="ac-field"><label for="invPowerWp">Potencia Panel (Wp)</label><input id="invPowerWp" type="number" step="1" placeholder="550"></div>
+        <div class="ac-field"><label for="invWidthM">Ancho Panel (m)</label><input id="invWidthM" type="number" step="0.001" placeholder="1.134"></div>
+        <div class="ac-field"><label for="invHeightM">Largo Panel (m)</label><input id="invHeightM" type="number" step="0.001" placeholder="2.278"></div>
+        <div class="ac-field"><label for="invEff">Eficiencia (%)</label><input id="invEff" type="number" step="0.1" placeholder="21.5"></div>
+        <div class="ac-field"><label for="invVoc">Voc (V)</label><input id="invVoc" type="number" step="0.1" placeholder="49.8"></div>
+        <div class="ac-field"><label for="invVmp">Vmp (V)</label><input id="invVmp" type="number" step="0.1" placeholder="41.9"></div>
+        <div class="ac-field"><label for="invIsc">Isc (A)</label><input id="invIsc" type="number" step="0.1" placeholder="13.9"></div>
+        <div class="ac-field"><label for="invImp">Imp (A)</label><input id="invImp" type="number" step="0.1" placeholder="13.1"></div>
+
+        <!-- Inverter specs -->
+        <div class="ac-field"><label for="invRatedKw">Potencia Inversor (kW)</label><input id="invRatedKw" type="number" step="0.1" placeholder="5"></div>
+        <div class="ac-field"><label for="invMpptMin">MPPT Min (V)</label><input id="invMpptMin" type="number" step="1" placeholder="150"></div>
+        <div class="ac-field"><label for="invMpptMax">MPPT Max (V)</label><input id="invMpptMax" type="number" step="1" placeholder="850"></div>
+        <div class="ac-field"><label for="invMaxV">Vmax entrada DC (V)</label><input id="invMaxV" type="number" step="1" placeholder="1000"></div>
+
+        <!-- Battery specs -->
+        <div class="ac-field"><label for="invBatKwh">Capacidad Batería (kWh)</label><input id="invBatKwh" type="number" step="0.01" placeholder="5.12"></div>
+        <div class="ac-field"><label for="invDod">DoD Batería (%)</label><input id="invDod" type="number" step="1" placeholder="80"></div>
+
+        <div class="ac-field" style="justify-content:flex-end;grid-column:1 / -1;flex-direction:row;gap:0.75rem;">
+          <button type="submit" class="btn-green">Guardar en Inventario</button>
+          <button type="button" id="btnResetInvForm" class="ac-btn-sm">Limpiar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="ac-card">
+      <h2>Inventario Actual (Conversión en vivo al TCO BCB)</h2>
+      <div id="invTableWrap" class="ac-table-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ═══ PANEL 3: TARIFAS RED CRE SANTA CRUZ ═══ -->
+  <section id="panel-cre" class="ac-panel">
+    <div class="ac-card">
+      <h2>Editor Adaptable de Tarifas CRE (Santa Cruz, Bolivia)</h2>
+      <p style="font-size:0.86rem;color:#475569;margin-bottom:1rem;">
+        Ajusta los tramos escalonados (Bs/kWh), cargo fijo, cargo por demanda (kW), tasas no desplazables y crédito por excedentes de la CRE según la factura real del cliente.
+      </p>
+      <div class="ac-grid">
+        <div class="ac-field"><label>Perfil seleccionado</label><select id="creEditSelect"></select></div>
+        <div class="ac-field"><label>ID</label><input id="creId" type="text" placeholder="cre-personalizada"></div>
+        <div class="ac-field"><label>Nombre del perfil CRE</label><input id="creName" type="text"></div>
+        <div class="ac-field"><label>Categoría</label>
+          <select id="creCategory">
+            <option value="domiciliaria">Domiciliaria</option>
+            <option value="general">General / Comercial</option>
+            <option value="industrial">Industrial</option>
+            <option value="personalizada">Personalizada</option>
+          </select>
+        </div>
+        <div class="ac-field"><label>Cargo fijo mensual (Bs)</label><input id="creFixed" type="number" step="0.5" min="0"></div>
+        <div class="ac-field"><label>Cargo por demanda (Bs/kW-mes)</label><input id="creDemand" type="number" step="0.5" min="0"></div>
+        <div class="ac-field"><label>Tasas no desplazables (%)</label><input id="creNonDisp" type="number" step="0.5" min="0" max="60"></div>
+        <div class="ac-field"><label>Autoconsumo diurno (%)</label><input id="creSelfCons" type="number" step="1" min="0" max="100"></div>
+        <div class="ac-field"><label>Crédito por excedentes (Bs/kWh)</label><input id="creExport" type="number" step="0.01" min="0"></div>
+      </div>
+
+      <h3 style="color:#053373;font-size:0.95rem;margin:1.1rem 0 0.5rem;">Bloques / Tramos de Consumo CRE</h3>
+      <div id="creTiersWrap" style="display:grid;gap:0.5rem;max-width:560px;"></div>
+      <div style="margin-top:0.85rem;display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <button type="button" id="btnAddCreTier" class="ac-btn-sm">+ Agregar tramo</button>
+        <button type="button" id="btnSaveCreProfile" class="btn-green">Guardar perfil CRE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PANEL 4: HISTORIAL DE COTIZACIONES HECHAS ═══ -->
+  <section id="panel-historial" class="ac-panel">
+    <div class="ac-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+        <h2 style="margin:0;">Historial de Cotizaciones Realizadas</h2>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <input id="histSearch" type="text" placeholder="Buscar cliente, proyecto o código..."
+                 style="padding:0.45rem 0.7rem;border:1px solid #CBD5E1;border-radius:8px;font-size:0.85rem;min-width:240px;">
+          <button type="button" id="btnReloadHistory" class="ac-btn-sm green">Actualizar</button>
+        </div>
+      </div>
+      <div id="historyTableWrap" class="ac-table-wrap"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/js/admin_cotizador.js"></script>
+</body>
+</html>

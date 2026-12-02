@@ -4,7 +4,15 @@ pub mod app;
 pub mod cotizador;
 
 #[cfg(feature = "ssr")]
+pub mod access;
+#[cfg(feature = "ssr")]
 pub mod exchange_rate;
+#[cfg(feature = "ssr")]
+pub mod inventory;
+#[cfg(feature = "ssr")]
+pub mod cre_tariffs;
+#[cfg(feature = "ssr")]
+pub mod admin_cotizador;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
@@ -13,4 +21,3 @@ pub fn hydrate() {
     console_error_panic_hook::set_once();
     leptos::mount_to_body(App);
 }
-

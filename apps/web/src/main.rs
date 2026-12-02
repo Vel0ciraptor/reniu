@@ -75,7 +75,16 @@ mod auth {
             .path("/")
             .build();
 
-        (jar.add(cookie), Redirect::to("/app")).into_response()
+        let is_admin = reniu_authorization::has_permission(
+            &pool,
+            user.id,
+            &reniu_authorization::Permission::AdminFull,
+        )
+        .await
+        .unwrap_or(false);
+
+        let dest = if is_admin { "/admin" } else { "/app/cotizador" };
+        (jar.add(cookie), Redirect::to(dest)).into_response()
     }
 
     pub async fn logout_action(
@@ -227,6 +236,35 @@ mod auth {
 mod team_cards;
 
 #[cfg(feature = "ssr")]
+async fn page_access_guard(
+    axum::extract::Extension(pool): axum::extract::Extension<Option<reniu_database::DbPool>>,
+    jar: axum_extra::extract::CookieJar,
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let path = req.uri().path();
+    let needs_admin = path == "/admin" || path.starts_with("/admin/");
+    let needs_auth = needs_admin
+        || (path == "/app"
+            || (path.starts_with("/app/") && path != "/app/login" && path != "/app/logout"));
+
+    if needs_auth {
+        match reniu_web::access::resolve_access(pool.as_ref(), &jar).await {
+            Err(_) => return reniu_web::access::redirect_login(),
+            Ok(ctx) if needs_admin && !ctx.is_admin => {
+                return reniu_web::access::redirect_cotizador();
+            }
+            Ok(ctx) if !ctx.can_quote => {
+                return (axum::http::StatusCode::FORBIDDEN, "Sin permiso").into_response();
+            }
+            Ok(_) => {}
+        }
+    }
+    use axum::response::IntoResponse;
+    next.run(req).await
+}
+
+#[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
     use axum::{
@@ -351,15 +389,76 @@ async fn main() {
                 )
             }),
         )
+        .route(
+            "/js/admin_cotizador.js",
+            get(|| async {
+                (
+                    [
+                        (header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                        (header::CACHE_CONTROL, "public, max-age=3600"),
+                    ],
+                    include_str!("../public/js/admin_cotizador.js"),
+                )
+            }),
+        )
         .route("/app/login", post(auth::login_action))
         .route("/app/logout", get(auth::logout_action))
         .route("/contacto", post(auth::contact_action))
-        // Tarjetas digitales del equipo (destino de las etiquetas NFC).
+        // Cotizador técnico-comercial e inventario para admin y equipo (protegidos por page_access_guard).
+        .route("/admin/cotizador", get(reniu_web::admin_cotizador::page_handler_admin))
+        .route("/admin/inventario", get(reniu_web::admin_cotizador::page_handler_admin))
+        .route("/app/cotizador", get(reniu_web::admin_cotizador::page_handler_sales))
+        .route(
+            "/api/local/session-context",
+            get(reniu_web::admin_cotizador::session_context_handler),
+        )
+        .route(
+            "/api/local/inventory",
+            get(reniu_web::inventory::list_handler).post(reniu_web::inventory::upsert_handler),
+        )
+        .route(
+            "/api/local/inventory/:id",
+            axum::routing::delete(reniu_web::inventory::delete_handler),
+        )
+        .route(
+            "/api/local/cre-tariffs",
+            get(reniu_web::cre_tariffs::list_profiles_handler)
+                .post(reniu_web::cre_tariffs::save_profile_handler),
+        )
+        .route(
+            "/api/local/cre-tariffs/:id",
+            axum::routing::delete(reniu_web::cre_tariffs::delete_profile_handler),
+        )
+        .route(
+            "/api/local/exchange-rate",
+            get(reniu_web::admin_cotizador::get_exchange_rate_handler),
+        )
+        .route(
+            "/api/local/exchange-rate/refresh",
+            post(reniu_web::admin_cotizador::refresh_exchange_rate_handler),
+        )
+        .route(
+            "/api/local/admin-quote/calculate",
+            post(reniu_web::admin_cotizador::calculate_admin_quote_handler),
+        )
+        .route(
+            "/api/local/admin-quote/history",
+            get(reniu_web::admin_cotizador::list_quote_history_handler),
+        )
+        .route(
+            "/api/local/admin-quote/history/:id",
+            get(reniu_web::admin_cotizador::get_quote_history_item_handler),
+        )
+        // Tarjetas digitales del equipo en /equipo (y alias /personal para etiquetas NFC previas).
+        .route("/equipo", get(team_cards::index))
+        .route("/equipo/:name", get(team_cards::card_page))
+        .route("/equipo/:name/contact.vcf", get(team_cards::card_vcf))
         .route("/personal", get(team_cards::index))
         .route("/personal/:name", get(team_cards::card_page))
         .route("/personal/:name/contact.vcf", get(team_cards::card_vcf))
         .leptos_routes(&leptos_options, routes, App)
         .with_state(leptos_options)
+        .layer(axum::middleware::from_fn(page_access_guard))
         .layer(Extension(pool));
 
     let app = match api_router {

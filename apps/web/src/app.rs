@@ -28,8 +28,6 @@ pub fn App() -> impl IntoView {
                     <Route path="/proyectos" view=ProyectosPage/>
                     <Route path="/cotizador" view=CotizadorPage/>
                     <Route path="/contacto" view=ContactoPage/>
-                    <Route path="/equipo" view=EquipoPage/>
-                    <Route path="/equipo/:slug" view=PerfilPage/>
                     <Route path="/app" view=PrivateAppPage/>
                     <Route path="/app/login" view=LoginPage/>
                     <Route path="/admin" view=AdminPage/>
@@ -505,65 +503,18 @@ fn ContactoPage() -> impl IntoView {
 }
 
 #[component]
-fn EquipoPage() -> impl IntoView {
-    view! {
-        <div class="container" style="padding: 4rem 1.5rem;">
-            <h1 style="color: #0B3C73; text-align: center; margin-bottom: 1rem;">"Nuestro Equipo"</h1>
-            <p style="text-align: center; margin-bottom: 2rem;">"Directorio público de profesionales RENIU (`/api/public/team`)."</p>
-        </div>
-    }
-}
-
-/// Perfil digital individual mobile-first (/equipo/:slug)
-/// Incluye botón obligatorio GUARDAR CONTACTO (.vcf), QR y compartir perfil
-#[component]
-fn PerfilPage() -> impl IntoView {
-    let params = use_params_map();
-    let slug = move || params.with(|p| p.get("slug").cloned().unwrap_or_default());
-
-    view! {
-        <div class="container" style="padding: 1.5rem 1rem;">
-            <div class="profile-card">
-                <div style="margin-bottom: 1rem;">
-                    <span style="color: #0B3C73; font-weight: 800; letter-spacing: 0.05em;">"RENIU"</span>
-                </div>
-                <div style="width: 108px; height: 108px; border-radius: 50%; background: #E8EEF4; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; border: 3px solid #20A564;">
-                    {"👤"}
-                </div>
-                <h1 style="color: #0B3C73; font-size: 1.45rem;">{move || slug()}</h1>
-                <p style="color: #20A564; font-weight: 600; margin-bottom: 1rem;">"Tarjeta Digital Corporativa"</p>
-
-                <div class="profile-actions">
-                    <a
-                        href=move || format!("/api/public/employees/{}/contact.vcf", slug())
-                        class="btn-green"
-                        download=""
-                    >
-                        "GUARDAR CONTACTO (.vcf)"
-                    </a>
-                    <a
-                        href=move || format!("/api/public/employees/{}/qr.png", slug())
-                        class="btn-primary"
-                        target="_blank"
-                    >
-                        "Ver / Descargar Código QR"
-                    </a>
-                </div>
-            </div>
-        </div>
-    }
-}
-
-#[component]
 fn CotizadorPage() -> impl IntoView {
     view! {
         <div class="container" style="padding: 3rem 1.5rem 0; max-width: 900px;">
             <span class="quote-kicker">"COTIZADOR SOLAR"</span>
             <h1 style="color: #0B3C73; margin-bottom: 1rem;">"Cotizador Solar Profesional"</h1>
+            <p style="margin-bottom: 1rem;">
+                "Dimensionamiento preliminar On-Grid, Híbrido y Off-Grid con el motor de cálculo RENIU."
+            </p>
             <p style="margin-bottom: 1.5rem;">
-                "Dimensionamiento preliminar On-Grid, Híbrido y Off-Grid con el motor de cálculo RENIU. "
-                "El flujo completo de 12 pasos, con selección de equipos del catálogo y documentos PDF, "
-                "está disponible para usuarios autorizados."
+                <a href="/admin/cotizador" class="btn-primary">
+                    "Cotizador Técnico-Comercial (Equipo / Admin): Ubicación, Marcas, CRE y BCB →"
+                </a>
             </p>
         </div>
         <CotizadorSection action="/cotizador#cotizador"/>
@@ -575,7 +526,11 @@ fn PrivateAppPage() -> impl IntoView {
     view! {
         <div class="container" style="padding: 4rem 1.5rem;">
             <h1 style="color: #0B3C73; margin-bottom: 1rem;">"Área Privada RENIU"</h1>
-            <p>"Acceso a proyectos, clientes, cotizador solar y aprobaciones según permisos."</p>
+            <p style="margin-bottom: 1.5rem;">"Acceso a proyectos, clientes, cotizador técnico-comercial y aprobaciones según permisos."</p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="/admin/cotizador" class="btn-green">"Abrir Cotizador del Equipo"</a>
+                <a href="/admin/inventario" class="btn-primary">"Inventario y Marcas"</a>
+            </div>
             <p style="margin-top: 1.5rem;">
                 <a href="/app/logout" style="color: #20A564; font-weight: 600; text-decoration: none;">
                     "Cerrar sesión"
@@ -591,15 +546,17 @@ fn AdminPage() -> impl IntoView {
         <div class="container" style="padding: 4rem 1.5rem;">
             <h1 style="color: #0B3C73; margin-bottom: 1.5rem;">"Panel Administrativo Central"</h1>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-                <a href="/admin/trabajadores" style="padding: 1.25rem; background: #F4F6F8; border-radius: 10px; text-decoration: none; border: 1px solid #E8EEF4;">
-                    <strong style="color: #0B3C73;">"Trabajadores y Perfiles"</strong>
+                <a href="/admin/cotizador" style="padding: 1.25rem; background: #EEF7F2; border-radius: 10px; text-decoration: none; border: 1px solid #139A5B;">
+                    <strong style="color: #053373;">"Cotizador Técnico-Comercial"</strong>
+                    <p style="font-size: 0.85rem; margin-top: 0.35rem;">"Ubicación GPS, m², comparativa de marcas, tarifa CRE y TCO BCB."</p>
                 </a>
-                <div style="padding: 1.25rem; background: #F4F6F8; border-radius: 10px; border: 1px solid #E8EEF4;">
-                    <strong style="color: #0B3C73;">"Catálogo e Importación Excel"</strong>
-                </div>
-                <div style="padding: 1.25rem; background: #F4F6F8; border-radius: 10px; border: 1px solid #E8EEF4;">
-                    <strong style="color: #0B3C73;">"Precios, Mano de Obra y Descuentos"</strong>
-                </div>
+                <a href="/admin/inventario" style="padding: 1.25rem; background: #F4F6F8; border-radius: 10px; text-decoration: none; border: 1px solid #E8EEF4;">
+                    <strong style="color: #0B3C73;">"Inventario de Equipos y Marcas"</strong>
+                    <p style="font-size: 0.85rem; margin-top: 0.35rem;">"Precio producto (costo) y costo final en USD/Bs."</p>
+                </a>
+                <a href="/admin/trabajadores" style="padding: 1.25rem; background: #F4F6F8; border-radius: 10px; text-decoration: none; border: 1px solid #E8EEF4;">
+                    <strong style="color: #0B3C73;">"Trabajadores y Perfiles (/equipo)"</strong>
+                </a>
                 <div style="padding: 1.25rem; background: #F4F6F8; border-radius: 10px; border: 1px solid #E8EEF4;">
                     <strong style="color: #0B3C73;">"Auditoría del Sistema"</strong>
                 </div>

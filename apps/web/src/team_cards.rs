@@ -143,7 +143,7 @@ pub async fn card_page(
 ) -> Response {
     match load(pool.as_ref(), &name).await {
         Some(card) => html_response(render_card(&card)),
-        None => Redirect::temporary("/personal").into_response(),
+        None => Redirect::temporary("/equipo").into_response(),
     }
 }
 
@@ -400,7 +400,7 @@ fn render_index(members: &[CardData]) -> String {
     for member in members {
         let name = member.full_name.trim();
         list.push_str(&format!(
-            "<a class=\"member\" href=\"/personal/{}\"><span class=\"member-avatar\">{}</span><span class=\"member-txt\"><strong>{}</strong><span>{}</span></span><span class=\"member-arrow\">{ICON_ARROW}</span></a>",
+            "<a class=\"member\" href=\"/equipo/{}\"><span class=\"member-avatar\">{}</span><span class=\"member-txt\"><strong>{}</strong><span>{}</span></span><span class=\"member-arrow\">{ICON_ARROW}</span></a>",
             encode_path(name),
             esc(&initials(name)),
             esc(name),
@@ -414,7 +414,7 @@ fn render_index(members: &[CardData]) -> String {
 // ─── vCard ───────────────────────────────────────────────────────────────────
 
 fn canonical_url(card: &CardData) -> String {
-    format!("{SITE}/personal/{}", encode_path(card.full_name.trim()))
+    format!("{SITE}/equipo/{}", encode_path(card.full_name.trim()))
 }
 
 fn build_vcf(card: &CardData, url: &str) -> String {
@@ -677,12 +677,12 @@ mod tests {
         let url = canonical_url(&card);
         let vcf = build_vcf(&card, &url);
 
-        assert_eq!(url, "https://www.reniusrl.com/personal/Oscar%20Zabala");
+        assert_eq!(url, "https://www.reniusrl.com/equipo/Oscar%20Zabala");
         assert!(vcf.starts_with("BEGIN:VCARD\r\nVERSION:3.0\r\n"));
         assert!(vcf.contains("FN:Oscar Zabala\r\n"));
         assert!(vcf.contains("TITLE:Gerente General\r\n"));
         assert!(vcf.contains("TEL;TYPE=CELL:+59176382164\r\n"));
-        assert!(vcf.contains("URL:https://www.reniusrl.com/personal/Oscar%20Zabala\r\n"));
+        assert!(vcf.contains("URL:https://www.reniusrl.com/equipo/Oscar%20Zabala\r\n"));
         assert!(vcf.contains("ADR:;;Monseñor Salvatierra 135;Santa Cruz;;;\r\n"));
         assert!(vcf.ends_with("END:VCARD\r\n"));
     }
