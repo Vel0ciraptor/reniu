@@ -48,6 +48,14 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-Administrador RENIU}
+      # Cuentas del equipo RENIU (idempotente; solo crea si no existen).
+      OSCAR_PASSWORD: ${OSCAR_PASSWORD:-}
+      MARIO_PASSWORD: ${MARIO_PASSWORD:-}
+      RODRIGO_PASSWORD: ${RODRIGO_PASSWORD:-}
+      MARCOS_PASSWORD: ${MARCOS_PASSWORD:-}
+      TEAM_ADMIN_PASSWORD: ${TEAM_ADMIN_PASSWORD:-}
+      TEAM_SALES_PASSWORD: ${TEAM_SALES_PASSWORD:-}
+      TEAM_INITIAL_PASSWORD: ${TEAM_INITIAL_PASSWORD:-}
     volumes:
       - storage_data:/app/storage
     # Dokploy/Traefik enrutan el dominio a este puerto. No hace falta publicar
