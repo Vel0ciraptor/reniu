@@ -34,7 +34,11 @@ reniu-pricing = { path = "../../crates/pricing" }
 reniu-financial = { path = "../../crates/financial" }
 rust_decimal = { workspace = true }
 uuid = { workspace = true }
+rand = { workspace = true }
+anyhow = { workspace = true }
 reqwest = { workspace = true }
+lettre = { workspace = true }
+sha2 = { workspace = true }
 
 [features]
 default = ["ssr"]

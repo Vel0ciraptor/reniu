@@ -56,6 +56,15 @@ services:
       TEAM_ADMIN_PASSWORD: ${TEAM_ADMIN_PASSWORD:-}
       TEAM_SALES_PASSWORD: ${TEAM_SALES_PASSWORD:-}
       TEAM_INITIAL_PASSWORD: ${TEAM_INITIAL_PASSWORD:-}
+      # Recuperación de contraseña por correo (lista blanca del equipo)
+      TEAM_EMAILS: ${TEAM_EMAILS:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_TLS: ${SMTP_TLS:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-}
     volumes:
       - storage_data:/app/storage
     # Dokploy/Traefik enrutan el dominio a este puerto. No hace falta publicar

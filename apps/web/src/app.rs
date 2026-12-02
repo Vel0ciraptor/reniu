@@ -577,6 +577,11 @@ fn AdminEmployeesPage() -> impl IntoView {
 
 #[component]
 fn LoginPage() -> impl IntoView {
+    let query = use_query_map();
+    let reset_ok = move || {
+        query.with(|q| q.get("reset").map(|value| value.as_str() == "ok").unwrap_or(false))
+    };
+
     view! {
         <div style="min-height: 75vh; display: flex; align-items: center; justify-content: center; background: #F4F6F8; padding: 2rem 1rem;">
             <div style="background: white; padding: 2rem; border-radius: 16px; width: 100%; max-width: 400px; border: 1px solid #E8EEF4;">
@@ -584,6 +589,11 @@ fn LoginPage() -> impl IntoView {
                     <span style="color: #0B3C73; font-weight: 800; font-size: 1.5rem;">"RENIU"</span>
                     <p style="color: #17324D; margin-top: 0.35rem;">"Acceso al sistema"</p>
                 </div>
+                {move || reset_ok().then(|| view! {
+                    <div style="background: #EEF7F2; border: 1px solid #139A5B; color: #0B3C73; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.9rem;">
+                        "Contraseña actualizada. Inicia sesión con tu nueva contraseña."
+                    </div>
+                })}
                 <form action="/app/login" method="post">
                     <div style="margin-bottom: 1rem;">
                         <label style="display: block; margin-bottom: 0.4rem;">"Correo electrónico"</label>
@@ -597,6 +607,11 @@ fn LoginPage() -> impl IntoView {
                     </div>
                     <button type="submit" class="btn-primary" style="width: 100%;">"Iniciar sesión"</button>
                 </form>
+                <p style="text-align: center; margin-top: 1rem;">
+                    <a href="/app/recuperar" style="color: #20A564; font-weight: 600; text-decoration: none; font-size: 0.9rem;">
+                        "¿Olvidaste tu contraseña?"
+                    </a>
+                </p>
             </div>
         </div>
     }

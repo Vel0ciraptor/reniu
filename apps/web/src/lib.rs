@@ -13,6 +13,10 @@ pub mod inventory;
 pub mod cre_tariffs;
 #[cfg(feature = "ssr")]
 pub mod admin_cotizador;
+#[cfg(feature = "ssr")]
+pub mod mailer;
+#[cfg(feature = "ssr")]
+pub mod password_reset;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]

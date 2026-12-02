@@ -244,9 +244,12 @@ async fn page_access_guard(
 ) -> axum::response::Response {
     let path = req.uri().path();
     let needs_admin = path == "/admin" || path.starts_with("/admin/");
-    let needs_auth = needs_admin
-        || (path == "/app"
-            || (path.starts_with("/app/") && path != "/app/login" && path != "/app/logout"));
+    let public_app = matches!(
+        path,
+        "/app/login" | "/app/logout" | "/app/recuperar" | "/app/restablecer"
+    );
+    let needs_auth =
+        needs_admin || path == "/app" || (path.starts_with("/app/") && !public_app);
 
     if needs_auth {
         match reniu_web::access::resolve_access(pool.as_ref(), &jar).await {
@@ -403,6 +406,17 @@ async fn main() {
         )
         .route("/app/login", post(auth::login_action))
         .route("/app/logout", get(auth::logout_action))
+        // Recuperación de contraseña (solo cuentas del equipo, lista blanca).
+        .route(
+            "/app/recuperar",
+            get(reniu_web::password_reset::forgot_page)
+                .post(reniu_web::password_reset::forgot_action),
+        )
+        .route(
+            "/app/restablecer",
+            get(reniu_web::password_reset::reset_page)
+                .post(reniu_web::password_reset::reset_action),
+        )
         .route("/contacto", post(auth::contact_action))
         // Cotizador técnico-comercial e inventario para admin y equipo (protegidos por page_access_guard).
         .route("/admin/cotizador", get(reniu_web::admin_cotizador::page_handler_admin))

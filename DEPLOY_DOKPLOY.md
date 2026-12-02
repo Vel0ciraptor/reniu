@@ -25,11 +25,37 @@ ALLOWED_ORIGIN=https://www.reniusrl.com
 WEB_ADDR=0.0.0.0:3000
 STORAGE_PATH=/app/storage
 COOKIE_SECURE=true
-ADMIN_EMAIL=admin@reniusrl.com
+ADMIN_EMAIL=ozabala@reniusrl.com
 ADMIN_PASSWORD=UNA_CONTRASENA_DE_MINIMO_8_CARACTERES
 ADMIN_DISPLAY_NAME=Administrador RENIU
 RUST_LOG=reniu_web=info,reniu_api=info,tower_http=info
 ```
+
+### Cuentas del equipo y recuperación de contraseña
+
+```env
+# Cuentas que se crean solas si no existen (idempotente)
+OSCAR_PASSWORD=...
+MARIO_PASSWORD=...
+RODRIGO_PASSWORD=...
+MARCOS_PASSWORD=...
+
+# Lista blanca: solo estos correos pueden pedir restablecimiento
+TEAM_EMAILS=ozabala@reniusrl.com,msandi@reniusrl.com,rrueda@reniusrl.com,mlopes@reniusrl.com
+
+# SMTP para enviar el enlace de restablecimiento (Hostinger)
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_TLS=ssl
+SMTP_USERNAME=no-reply@reniusrl.com
+SMTP_PASSWORD=CONTRASENA_DEL_BUZON
+SMTP_FROM=no-reply@reniusrl.com
+SMTP_FROM_NAME=RENIU S.R.L.
+```
+
+Si `SMTP_USERNAME`/`SMTP_PASSWORD` no están configurados, el sistema **no envía correo** pero
+escribe el enlace de restablecimiento en los logs (`RUST_LOG=reniu_web=info`). Así un
+administrador puede desbloquear el acceso sin depender del correo.
 
 Notas:
 
@@ -53,6 +79,7 @@ El contenedor sirve:
 
 - `/` y todas las páginas públicas.
 - `/app/login` y `/app/logout`.
+- `/app/recuperar` (enlace de restablecimiento por correo).
 - `/contacto` (formulario).
 - `/api/*` (API embebida).
 - `/health`.
